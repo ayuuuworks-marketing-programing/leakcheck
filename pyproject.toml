@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ayuus-leakcheck"
+version = "0.1.0"
+description = "Stop secrets before you commit them, and learn how to rotate them."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[project.scripts]
+leakcheck = "leakcheck.cli:main"
