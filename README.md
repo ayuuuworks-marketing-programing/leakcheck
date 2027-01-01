@@ -4,7 +4,11 @@ Blocks secrets before they reach a commit, and tells you how to rotate them.
 Runs locally: no network, account or database. Needs Python 3.11+ and Git.
 
 ## Quick start
-From this folder:
+Install the GitHub release with pipx
+
+    pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.0"
+
+For a local development install
 
     pipx install .
 
