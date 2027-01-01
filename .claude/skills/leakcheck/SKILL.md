@@ -19,16 +19,16 @@ Use the [safe output helper](scripts/safe_scan.py) from this skill directory, wi
 python <skill-directory>/scripts/safe_scan.py --check
 ```
 
-The helper captures `leakcheck --help` and `leakcheck --version` locally. Version 0.1.0 supports help but has no version flag. If the CLI is missing or help fails, explain the official [wheel installation](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.0) and ask permission before installing anything.
+The helper captures `leakcheck --help` and `leakcheck --version` locally. Version 0.1.1 supports help but has no version flag. If the CLI is missing or help fails, explain the official [wheel installation](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.1) and ask permission before installing anything.
 
 ```sh
-pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.0/ayuus_leakcheck-0.1.0-py3-none-any.whl"
+pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.1/ayuus_leakcheck-0.1.1-py3-none-any.whl"
 ```
 
-The verified tagged source installation is also available with Git and pipx
+The tagged source installation is also available with Git and pipx
 
 ```sh
-pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.0"
+pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.1"
 ```
 
 If shell or repository access is unavailable, explain the limitation and ask for a manually sanitized summary.

@@ -26,10 +26,10 @@ cd leakcheck
 
 Alternatively, download the repository using GitHub's Code menu and copy the entire relevant skill folder into the corresponding project directory. Keep `scripts/safe_scan.py` with the skill. No plugin or marketplace is required for project discovery.
 
-Install the CLI using the [release wheel](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.0), or use the verified tagged source installation
+Install the CLI using the [release wheel](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.1), or use the tagged source installation
 
 ```sh
-pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.0"
+pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.1"
 ```
 
 See the [README](../README.md) for the wheel command. Installation requires user approval when an agent is performing it.
@@ -44,4 +44,6 @@ The skill captures CLI output locally and reports counts, known rule identifiers
 
 The CLI does not scan Git history or verify credentials. It has a small rule set, can miss unquoted configuration secrets and may skip binary files, symlink targets and oversized files. A clean result does not guarantee safety. The skill requires explicit approval before installing the CLI or a Git hook and never rotates credentials.
 
-Version 0.1.0 has no `--version` or `--debug` flag. The helper checks help and version support without exposing raw output. Without local shell and repository access, the agent must request a manually sanitized summary.
+Version 0.1.1 adds portable skills and safe output handling. Scanner detection rules and CLI behavior remain unchanged.
+
+Version 0.1.1 has no `--version` or `--debug` flag. The helper checks help and version support without exposing raw output. Without local shell and repository access, the agent must request a manually sanitized summary.

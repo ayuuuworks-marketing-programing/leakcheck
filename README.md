@@ -29,13 +29,13 @@ These are pattern matches. Leakcheck does not validate whether a credential is a
 Install the tagged version with pipx and Git.
 
 ```sh
-pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.0"
+pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.1"
 ```
 
-Alternatively, install the wheel from the [v0.1.0 release](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.0).
+Alternatively, install the wheel from the [v0.1.1 release](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.1).
 
 ```sh
-pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.0/ayuus_leakcheck-0.1.0-py3-none-any.whl"
+pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.1/ayuus_leakcheck-0.1.1-py3-none-any.whl"
 ```
 
 Download `SHA256SUMS` from the release to verify the wheel or source distribution before installation.
@@ -72,6 +72,8 @@ Developers can use Leakcheck directly through the Python CLI. AI coding agents c
 Clone the repository to use the project skill in a supported client, or download the skill folder for a supported standalone workflow. In Codex, try `$leakcheck` to request a staged scan. Client invocation varies.
 
 The skill captures and sanitizes scanner output. It requires approval before installation or hook changes. Local shell and repository access are necessary, and a clean scan cannot guarantee safety.
+
+Version 0.1.1 adds agent guidance and output handling. Scanner detection rules and CLI behavior remain unchanged.
 
 ## Example output
 
