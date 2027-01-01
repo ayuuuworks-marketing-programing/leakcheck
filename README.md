@@ -61,6 +61,18 @@ The default scan reads staged content, even if the working file has changed. `--
 
 A scan can return `0` with files listed as not checked. Review the skipped files in the output.
 
+## AI Agent Integration
+
+Developers can use Leakcheck directly through the Python CLI. AI coding agents can use the same CLI through the portable Agent Skill.
+
+- [Codex and Antigravity skill](.agents/skills/leakcheck/SKILL.md)
+- [Claude Code skill](.claude/skills/leakcheck/SKILL.md)
+- [Installation and client guide](docs/agent-skill.md)
+
+Clone the repository to use the project skill in a supported client, or download the skill folder for a supported standalone workflow. In Codex, try `$leakcheck` to request a staged scan. Client invocation varies.
+
+The skill captures and sanitizes scanner output. It requires approval before installation or hook changes. Local shell and repository access are necessary, and a clean scan cannot guarantee safety.
+
 ## Example output
 
 Illustrative output for a synthetic AWS access key ID.

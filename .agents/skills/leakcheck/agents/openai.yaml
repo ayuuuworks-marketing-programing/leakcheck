@@ -1,0 +1,4 @@
+interface:
+  display_name: "Leakcheck"
+  short_description: "Scan Git files for exposed secrets safely"
+  default_prompt: "Use $leakcheck to scan the staged files and summarize possible secret findings safely."

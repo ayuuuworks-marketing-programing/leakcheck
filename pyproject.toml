@@ -9,6 +9,14 @@ description = "Stop secrets before you commit them, and learn how to rotate them
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
+keywords = ["secret-scanning", "git", "credentials", "pre-commit", "security", "cli"]
+
+[project.urls]
+Homepage = "https://github.com/ayuuuworks-marketing-programing/leakcheck"
+Repository = "https://github.com/ayuuuworks-marketing-programing/leakcheck"
+Documentation = "https://github.com/ayuuuworks-marketing-programing/leakcheck#readme"
+Issues = "https://github.com/ayuuuworks-marketing-programing/leakcheck/issues"
+Changelog = "https://github.com/ayuuuworks-marketing-programing/leakcheck/blob/main/CHANGELOG.md"
 
 [project.scripts]
 leakcheck = "leakcheck.cli:main"
