@@ -151,6 +151,19 @@ class OutputSafetyTests(unittest.TestCase):
             self.assertEqual(data["total"], 1)
             self.assertEqual(data["findings"][0]["rule"], "hardcoded-secret")
             self.assertEqual(set(data["findings"][0]), {"file_id", "line", "rule"})
+            env["GIT_OBJECT_DIRECTORY"] = ".git/objects"
+            relative_objects = run(sys.executable, str(PRIMARY / "scripts/safe_scan.py"))
+            self.assertEqual(relative_objects.returncode, 1)
+            self.assertFalse(canary in relative_objects.stdout + relative_objects.stderr)
+            subdir = Path(tmp) / "subdir"
+            subdir.mkdir()
+            nested = subprocess.run(
+                [sys.executable, str(PRIMARY / "scripts/safe_scan.py")],
+                cwd=subdir, env=env, capture_output=True, text=True,
+            )
+            self.assertEqual(nested.returncode, 1)
+            self.assertFalse(canary in nested.stdout + nested.stderr)
+            del env["GIT_OBJECT_DIRECTORY"]
             all_files = run(sys.executable, str(PRIMARY / "scripts/safe_scan.py"), "--all")
             self.assertEqual(all_files.returncode, 1)
             self.assertFalse(canary in all_files.stdout + all_files.stderr)

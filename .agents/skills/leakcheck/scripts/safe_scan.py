@@ -59,8 +59,8 @@ def run(args, **kwargs):
     return subprocess.run(args, capture_output=True, timeout=300, check=False, **kwargs)
 
 
-def git_value(git, root, option):
-    result = run([str(git), "-C", str(root), "rev-parse", option])
+def git_value(git, root, *options):
+    result = run([str(git), "-C", str(root), "rev-parse", *options])
     if result.returncode:
         raise ValueError("repository unavailable")
     value = os.fsdecode(result.stdout.rstrip(b"\r\n"))
@@ -129,8 +129,14 @@ def scan(args):
     env = os.environ.copy()
     env["GIT_DIR"] = str(git_dir)
     env["GIT_WORK_TREE"] = str(root)
-    if env.get("GIT_INDEX_FILE"):
-        env["GIT_INDEX_FILE"] = str(Path(env["GIT_INDEX_FILE"]).resolve())
+    git_paths = {
+        "GIT_INDEX_FILE": ("--git-path", "index"),
+        "GIT_OBJECT_DIRECTORY": ("--git-path", "objects"),
+        "GIT_COMMON_DIR": ("--git-common-dir",),
+    }
+    for key, options in git_paths.items():
+        if env.get(key):
+            env[key] = str(git_value(git, root, "--path-format=absolute", *options))
     directories = [git.parent, *trusted_directories(root)]
     env["PATH"] = os.pathsep.join(str(p) for p in dict.fromkeys(directories))
     # The CLI invokes Git by name. Start it outside the repository as well.
