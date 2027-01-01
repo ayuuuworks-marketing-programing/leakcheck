@@ -26,16 +26,18 @@ These are pattern matches. Leakcheck does not validate whether a credential is a
 
 ## Installation
 
+The [latest release](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/latest) lists current wheel and source downloads. The following commands install the compatible v0.1.0 CLI.
+
 Install the tagged version with pipx and Git.
 
 ```sh
-pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.1"
+pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.0"
 ```
 
-Alternatively, install the wheel from the [v0.1.1 release](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.1).
+Alternatively, install the wheel from the [v0.1.0 release](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.0).
 
 ```sh
-pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.1/ayuus_leakcheck-0.1.1-py3-none-any.whl"
+pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.0/ayuus_leakcheck-0.1.0-py3-none-any.whl"
 ```
 
 Download `SHA256SUMS` from the release to verify the wheel or source distribution before installation.

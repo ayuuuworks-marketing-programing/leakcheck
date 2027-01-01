@@ -19,16 +19,16 @@ Use the [safe output helper](scripts/safe_scan.py) from this skill directory, wi
 python <skill-directory>/scripts/safe_scan.py --check
 ```
 
-The helper captures `leakcheck --help` and `leakcheck --version` locally. Version 0.1.1 supports help but has no version flag. If the CLI is missing or help fails, explain the official [wheel installation](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/tag/v0.1.1) and ask permission before installing anything.
+The helper captures `leakcheck --help` and `leakcheck --version` locally. Version 0.1.1 supports help but has no version flag. If the CLI is missing or help fails, explain the [latest release](https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/latest) and ask permission before installing anything. These commands install the compatible v0.1.0 CLI.
 
 ```sh
-pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.1/ayuus_leakcheck-0.1.1-py3-none-any.whl"
+pipx install "https://github.com/ayuuuworks-marketing-programing/leakcheck/releases/download/v0.1.0/ayuus_leakcheck-0.1.0-py3-none-any.whl"
 ```
 
 The tagged source installation is also available with Git and pipx
 
 ```sh
-pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.1"
+pipx install "git+https://github.com/ayuuuworks-marketing-programing/leakcheck.git@v0.1.0"
 ```
 
 If shell or repository access is unavailable, explain the limitation and ask for a manually sanitized summary.
@@ -46,11 +46,13 @@ python <skill-directory>/scripts/safe_scan.py --all
 
 Raw terminal output, JSON, errors, filenames and previews can contain secrets. Never stream or paste raw scanner output into the conversation. Never print full credentials or reproduce candidates in recommendations. The helper intentionally omits paths, previews and fix text. If locations are needed, ask the user for manually sanitized repository-relative paths and lines. If the helper fails or its schema changes, stop and request a manually sanitized summary. Do not fall back to displaying raw output.
 
+The helper resolves tools from absolute PATH directories outside the repository and starts the CLI outside the repository. If trusted tools cannot be found, stop and ask the user to check their installation and PATH.
+
 Do not send scanner output, source files or credentials to external services. Never upload findings to online scanners, authenticate with discovered credentials, or commit generated reports containing secret material. Do not rotate, revoke or delete credentials automatically.
 
 ## Hook installation
 
-`leakcheck install-hook` writes a Git pre-commit hook that runs the staged scan. The helper's `--check` reports whether a hook exists when the repository can be resolved. Check this before proposing installation. Never overwrite an existing hook. If one exists, explain how the owner can integrate Leakcheck while preserving existing behavior.
+`leakcheck install-hook` writes a Git pre-commit hook that runs the staged scan. The helper's `--check` reports whether a hook exists when the repository can be resolved. Check this before proposing installation. If the hook status is unknown, resolve it first. Never overwrite an existing hook. If one exists, explain how the owner can integrate Leakcheck while preserving existing behavior.
 
 Explain the change and ask for explicit user approval before running `leakcheck install-hook`. A scan alone never authorizes hook installation. Capture installation output locally and report only success or failure. Future Git commits may print sensitive filenames or previews, so capture their output when operating as an agent.
 

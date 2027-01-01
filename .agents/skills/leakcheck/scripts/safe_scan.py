@@ -3,7 +3,6 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 
@@ -13,8 +12,62 @@ RULES = frozenset({
 })
 
 
-def run(args):
-    return subprocess.run(args, capture_output=True, timeout=300, check=False)
+def repository_root():
+    current = Path.cwd().resolve()
+    for directory in (current, *current.parents):
+        if (directory / ".git").exists():
+            return directory
+    return None
+
+
+def trusted_directories(root):
+    blocked = (Path.cwd().resolve(),) if root is None else (root, Path.cwd().resolve())
+    directories = []
+    for entry in os.environ.get("PATH", "").split(os.pathsep):
+        entry = entry.strip('"')
+        directory = Path(entry)
+        if not entry or not directory.is_absolute():
+            continue
+        try:
+            directory = directory.resolve(strict=True)
+        except (OSError, RuntimeError):
+            continue
+        if directory.is_dir() and not any(directory.is_relative_to(p) for p in blocked):
+            if directory not in directories:
+                directories.append(directory)
+    return directories
+
+
+def resolve_tool(name, root):
+    # Never search the current directory or relative PATH entries on Windows.
+    filename = name + ".exe" if os.name == "nt" else name
+    blocked = (Path.cwd().resolve(),) if root is None else (root, Path.cwd().resolve())
+    for directory in trusted_directories(root):
+        candidate = directory / filename
+        try:
+            candidate = candidate.resolve(strict=True)
+        except (OSError, RuntimeError):
+            continue
+        if any(candidate.is_relative_to(p) for p in blocked):
+            continue
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return candidate
+    return None
+
+
+def run(args, **kwargs):
+    return subprocess.run(args, capture_output=True, timeout=300, check=False, **kwargs)
+
+
+def git_value(git, root, option):
+    result = run([str(git), "-C", str(root), "rev-parse", option])
+    if result.returncode:
+        raise ValueError("repository unavailable")
+    value = os.fsdecode(result.stdout.rstrip(b"\r\n"))
+    path = Path(value)
+    if not path.is_absolute():
+        raise ValueError("invalid repository path")
+    return path.resolve()
 
 
 def sanitize(data):
@@ -22,7 +75,9 @@ def sanitize(data):
     if not isinstance(data, dict) or set(data) != {"scanned", "skipped", "findings"}:
         raise ValueError("unexpected schema")
     scanned, skipped, findings = data["scanned"], data["skipped"], data["findings"]
-    if type(scanned) is not int or scanned < 0 or not isinstance(skipped, list) or not isinstance(findings, list):
+    if type(scanned) is not int or not 0 <= scanned <= 2147483647:
+        raise ValueError("unexpected schema")
+    if not isinstance(skipped, list) or not isinstance(findings, list):
         raise ValueError("unexpected schema")
     files = {}
     safe = []
@@ -40,17 +95,18 @@ def sanitize(data):
 
 
 def check():
-    if not shutil.which("leakcheck"):
+    root = repository_root()
+    cli = resolve_tool("leakcheck", root)
+    git = resolve_tool("git", root)
+    if not cli:
         return {"installed": False}
-    help_result = run(["leakcheck", "--help"])
-    version_result = run(["leakcheck", "--version"])
-    root = run(["git", "rev-parse", "--show-toplevel"])
+    help_result = run([str(cli), "--help"], cwd=cli.parent)
+    version_result = run([str(cli), "--version"], cwd=cli.parent)
     hook_exists = None
-    if root.returncode == 0:
-        repo = Path(os.fsdecode(root.stdout.rstrip(b"\r\n")))
-        hook = run(["git", "-C", str(repo), "rev-parse", "--git-path", "hooks/pre-commit"])
-        if hook.returncode == 0:
-            path = repo / os.fsdecode(hook.stdout.rstrip(b"\r\n"))
+    if root and git:
+        result = run([str(git), "-C", str(root), "rev-parse", "--git-path", "hooks/pre-commit"])
+        if result.returncode == 0:
+            path = root / os.fsdecode(result.stdout.rstrip(b"\r\n"))
             hook_exists = os.path.lexists(path)
     return {
         "installed": True,
@@ -58,6 +114,33 @@ def check():
         "version_available": version_result.returncode == 0,
         "hook_exists": hook_exists,
     }
+
+
+def scan(args):
+    root = repository_root()
+    if not root:
+        raise ValueError("repository unavailable")
+    cli, git = resolve_tool("leakcheck", root), resolve_tool("git", root)
+    if not cli or not git:
+        raise ValueError("trusted tools unavailable")
+    if git_value(git, root, "--show-toplevel") != root:
+        raise ValueError("unexpected repository")
+    git_dir = git_value(git, root, "--absolute-git-dir")
+    env = os.environ.copy()
+    env["GIT_DIR"] = str(git_dir)
+    env["GIT_WORK_TREE"] = str(root)
+    if env.get("GIT_INDEX_FILE"):
+        env["GIT_INDEX_FILE"] = str(Path(env["GIT_INDEX_FILE"]).resolve())
+    directories = [git.parent, *trusted_directories(root)]
+    env["PATH"] = os.pathsep.join(str(p) for p in dict.fromkeys(directories))
+    # The CLI invokes Git by name. Start it outside the repository as well.
+    result = run([str(cli), "--json", *args], cwd=git.parent, env=env)
+    if result.returncode not in (0, 1):
+        raise ValueError("scan failed")
+    safe = sanitize(json.loads(result.stdout))
+    if result.returncode != int(safe["total"] > 0):
+        raise ValueError("inconsistent result")
+    return result.returncode, safe
 
 
 def main(args):
@@ -69,18 +152,10 @@ def main(args):
             result = check()
             print(json.dumps(result))
             return 0 if result.get("installed") and result.get("help_available") else 2
-        if not shutil.which("leakcheck"):
-            print('{"error":"cli-not-found"}')
-            return 2
-        result = run(["leakcheck", "--json", *args])
-        if result.returncode not in (0, 1):
-            raise ValueError("scan failed")
-        safe = sanitize(json.loads(result.stdout))
-        if result.returncode != int(safe["total"] > 0):
-            raise ValueError("inconsistent result")
+        code, safe = scan(args)
         print(json.dumps(safe))
-        return result.returncode
-    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError):
+        return code
+    except (OSError, ValueError, TypeError, KeyError, RuntimeError, subprocess.SubprocessError):
         print('{"error":"local-check-failed"}')
         return 2
 

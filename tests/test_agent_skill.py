@@ -99,6 +99,29 @@ class SkillStructureTests(unittest.TestCase):
 
 
 class OutputSafetyTests(unittest.TestCase):
+    def test_repository_executables_are_never_used(self):
+        env = os.environ.copy()
+        env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
+        env["PATH"] = str(Path(sys.executable).parent) + os.pathsep + env.get("PATH", "")
+        env.pop("PYTHONPATH", None)
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            subprocess.run(["git", "init"], cwd=repo, env=env, capture_output=True, check=True)
+            (repo / "sample.py").write_text("print('clean')\n", encoding="utf-8")
+            subprocess.run(["git", "add", "sample.py"], cwd=repo, env=env, capture_output=True, check=True)
+            suffix = ".exe" if os.name == "nt" else ""
+            for name in ("git", "leakcheck"):
+                fake = repo / (name + suffix)
+                fake.write_text("not an executable", encoding="utf-8")
+                fake.chmod(0o755)
+            env["PATH"] = os.pathsep.join((str(repo), ".", env["PATH"]))
+            helper = str(PRIMARY / "scripts/safe_scan.py")
+            for args in (["--check"], []):
+                result = subprocess.run([sys.executable, helper, *args], cwd=repo, env=env,
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0)
+                self.assertIsInstance(json.loads(result.stdout), dict)
+
     def test_rejects_unexpected_schema(self):
         helper = load_helper()
         with self.assertRaises(ValueError):
